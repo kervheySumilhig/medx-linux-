@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=MedX
+Comment=Medical Supply Expiration Tracker
+Exec=/opt/medx/bin/medx
+Icon=/opt/medx/lib/medx.png
+Terminal=false
+Categories=Utility;Office;
+StartupWMClass=SupplyTracker
