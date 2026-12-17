@@ -1,0 +1,43 @@
+name: Build MedX Windows App
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Compile and package Windows app
+        shell: pwsh
+        run: |
+          mkdir build\classes, build\input, dist
+          javac -encoding UTF-8 -d build\classes SupplyTracker.java
+          jar --create --file build\input\MedX.jar --main-class SupplyTracker -C build\classes .
+          jpackage `
+            --type app-image `
+            --input build\input `
+            --dest dist `
+            --name MedX `
+            --main-jar MedX.jar `
+            --main-class SupplyTracker `
+            --app-version 1.0.0 `
+            --vendor "Team Control Alt Delete" `
+            --add-modules java.desktop
+          Compress-Archive -Path dist\MedX -DestinationPath MedX-Windows.zip
+
+      - name: Upload Windows Build
+        uses: actions/upload-artifact@v4
+        with:
+          name: MedX-Windows
+          path: MedX-Windows.zip
